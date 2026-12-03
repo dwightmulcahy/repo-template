@@ -76,7 +76,7 @@ Short description.
 >              fail_ci_if_error: true
 >    ```
 >    Measure your app code too: point `--cov` at its package (for example `--cov=src`), or use your language's coverage tool and pass its report to `files:`.
-> 5. Add `coverage.xml` and `.coverage` to `.gitignore`.
+> 5. Add `coverage.xml` to `.gitignore` (`.coverage` is already there).
 > 6. Private repo: copy the badge Markdown from Codecov → repo → Settings → Badges & Graphs (it includes a `?token=` parameter) and replace the `codecov` badge above.
 >
 > Not using Codecov? Delete the `codecov` badge.
