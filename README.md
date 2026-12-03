@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
 [![Release](https://github.com/OWNER/REPO/actions/workflows/release.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/release.yml)
+[![codecov](https://codecov.io/gh/OWNER/REPO/graph/badge.svg)](https://codecov.io/gh/OWNER/REPO)
 [![GitHub release](https://img.shields.io/github/v/release/OWNER/REPO?sort=semver)](https://github.com/OWNER/REPO/releases/latest)
 [![Docker Image Version](https://img.shields.io/docker/v/DOCKERHUB_USER/DOCKERHUB_REPO?sort=semver&label=docker)](https://hub.docker.com/r/DOCKERHUB_USER/DOCKERHUB_REPO)
 [![Docker Pulls](https://img.shields.io/docker/pulls/DOCKERHUB_USER/DOCKERHUB_REPO)](https://hub.docker.com/r/DOCKERHUB_USER/DOCKERHUB_REPO)
@@ -56,6 +57,29 @@ Short description.
 > ```
 >
 > On GHCR, the first published image is a package you can find under your profile → Packages. Check its visibility there and make it public if hosts should pull it without logging in.
+>
+> **3b. Code coverage with Codecov** (optional; the badge reads `unknown` until the first upload)
+>
+> 1. Sign in at [codecov.io](https://codecov.io) with GitHub, install the Codecov GitHub App on the repo, and copy the repository upload token.
+> 2. Store it as a secret:
+>    ```bash
+>    gh secret set CODECOV_TOKEN    # prompts for value
+>    ```
+> 3. Add `pytest-cov` to `requirements-dev.txt`.
+> 4. In `.github/workflows/ci.yml`, job `pytest`, replace `python -m pytest -q` with:
+>    ```yaml
+>          - run: python -m pytest -q --cov --cov-report=xml
+>          - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+>            with:
+>              token: ${{ secrets.CODECOV_TOKEN }}
+>              files: coverage.xml
+>              fail_ci_if_error: true
+>    ```
+>    Measure your app code too: point `--cov` at its package (for example `--cov=src`), or use your language's coverage tool and pass its report to `files:`.
+> 5. Add `coverage.xml` to `.gitignore` (`.coverage` is already there).
+> 6. Private repo: copy the badge Markdown from Codecov → repo → Settings → Badges & Graphs (it includes a `?token=` parameter) and replace the `codecov` badge above.
+>
+> Not using Codecov? Delete the `codecov` badge.
 >
 > **4. Repo settings** (not copied by templates)
 > - [ ] Settings → Actions → General → Workflow permissions: *Read repository contents* (workflows request `contents: write` only where needed)
