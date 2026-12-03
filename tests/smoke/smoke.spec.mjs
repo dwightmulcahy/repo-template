@@ -16,15 +16,29 @@ test('home page loads without console errors', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('version label opens the About dialog with build info', async ({ page, request, context }) => {
+test('version label opens What\'s new', async ({ page, request }) => {
+  const info = await (await request.get('/build.json')).json();
+  const label = info.version === 'dev' ? `dev${info.commit ? ' ' + info.commit : ''}` : `v${info.version}`;
+  expect((await request.get('/changelog.json')).ok()).toBeTruthy();
+  await page.goto('/');
+  const button = page.getByRole('button', { name: /what's new/ });
+  await expect(button).toHaveText(label);
+  await button.click();
+  const dlg = page.locator('#wn-dlg');
+  await expect(dlg).toBeVisible();
+  await expect(dlg).toContainText("What's new");
+  await dlg.getByRole('button', { name: 'Got it' }).click();
+  await expect(dlg).toBeHidden();
+});
+
+test('About opens the build info dialog', async ({ page, request, context }) => {
   const res = await request.get('/build.json');
   expect(res.ok()).toBeTruthy();
   const info = await res.json();
   const label = info.version === 'dev' ? `dev${info.commit ? ' ' + info.commit : ''}` : `v${info.version}`;
   await page.goto('/');
-  const button = page.getByRole('button', { name: /show build details/ });
-  await expect(button).toHaveText(label);
-  await button.click();
+  await expect(page.getByRole('button', { name: /what's new/ })).toHaveText(label);
+  await page.getByRole('button', { name: /show build details/ }).click();
   const dlg = page.getByRole('dialog');
   await expect(dlg).toBeVisible();
   await expect(dlg.locator('.about-kv')).toContainText(info.version === 'dev' ? 'dev (local build)' : `v${info.version}`);

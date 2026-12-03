@@ -14,7 +14,9 @@ main { padding: 16px; }
   border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; min-height: 26px;
 }
 .build-version:hover, .build-version:focus-visible { color: var(--ink); background: var(--bg); }
-.build-version[hidden] { display: none; }
+.build-version[hidden], .build-version:empty, .about-link[hidden] { display: none; }
+.about-link { font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; padding: 2px 4px; cursor: pointer; text-decoration: underline; }
+.about-link:hover, .about-link:focus-visible { color: var(--ink); }
 dialog.about { width: min(480px, calc(100vw - 32px)); border: 1px solid var(--line); border-radius: 10px; padding: 20px; color: var(--ink); background: var(--panel); }
 dialog.about::backdrop { background: rgb(0 0 0 / .45); }
 dialog.about h2 { margin: 0 0 12px; font-size: 20px; }

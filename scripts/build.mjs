@@ -50,6 +50,12 @@ await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 await cp(path.join(root, 'src'), out, { recursive: true });
 await writeFile(path.join(out, 'build.json'), JSON.stringify(info, null, 2) + '\n');
+// "What's new" notes: the release workflow writes src/changelog.json (scripts/build_changelog.py)
+// before building; other builds get an empty placeholder so the dialog says "No release notes yet."
+const changelog = path.join(out, 'changelog.json');
+if (!(await read(changelog))) {
+  await writeFile(changelog, JSON.stringify({ current: version, repository: repository ? repo : '', releases: [] }) + '\n');
+}
 // Embed in the page too, so the label works without a fetch (e.g. the offline edition).
 // "<" is escaped so the JSON can't close the <script> element.
 const html = path.join(out, 'index.html');
