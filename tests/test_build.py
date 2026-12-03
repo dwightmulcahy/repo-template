@@ -106,3 +106,19 @@ def test_build_fails_without_the_build_info_placeholder(tmp_path):
     (src / "src" / "index.html").write_text("<!doctype html><title>x</title>")
     r = subprocess.run(["node", "scripts/build.mjs", "web"], cwd=src, capture_output=True, text=True)
     assert r.returncode != 0 and "build-info" in r.stderr
+
+
+def test_changelog_placeholder_and_release_notes(tmp_path):
+    out = _build(tmp_path, APP_VERSION="1.2.0", REPOSITORY="me/app")
+    assert json.loads((out / "changelog.json").read_text()) == {"current": "1.2.0", "repository": "me/app", "releases": []}
+    html = (out / "index.html").read_text()
+    assert '<script src="./whats-new.js" data-src="changelog.json"' in html and (out / "whats-new.js").is_file()
+    assert 'id="buildVersion" data-whats-new' in html and 'id="aboutLink"' in html
+    notes = ROOT / "src" / "changelog.json"
+    assert not notes.exists()
+    try:
+        notes.write_text('{"current": "1.2.0", "releases": [{"version": "1.2.0"}]}')
+        out = _build(tmp_path, APP_VERSION="1.2.0")
+        assert json.loads((out / "changelog.json").read_text())["releases"] == [{"version": "1.2.0"}]
+    finally:
+        notes.unlink()

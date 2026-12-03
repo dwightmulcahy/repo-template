@@ -1,4 +1,4 @@
-// Version label + About dialog. Build info comes from the <script id="build-info"> JSON that
+// Version label (opens "What's new" via data-whats-new, see whats-new.js) + About dialog. Build info comes from the <script id="build-info"> JSON that
 // scripts/build.mjs embeds; the server start time from GET /api/about (absent offline).
 
 export function readBuildInfo(doc = document) {
@@ -70,12 +70,19 @@ export async function openAbout(info, appName = document.title) {
   return dlg;
 }
 
-export function initVersionLabel(button = document.getElementById('buildVersion')) {
+export function initVersionLabel(button = document.getElementById('buildVersion'), about = document.getElementById('aboutLink')) {
   const info = readBuildInfo();
-  if (!button || !info) return;
-  button.textContent = buildLabel(info);
-  button.title = 'About this build';
-  button.setAttribute('aria-label', `Version ${buildLabel(info)}: show build details`);
-  button.hidden = false;
-  button.addEventListener('click', () => openAbout(info));
+  if (!info) return;
+  if (button) {
+    button.textContent = buildLabel(info);
+    button.title = "What's new";
+    button.setAttribute('aria-label', `Version ${buildLabel(info)}: what's new`);
+    button.hidden = false;
+  }
+  if (about) {
+    about.title = 'About this build';
+    about.setAttribute('aria-label', 'About: show build details');
+    about.hidden = false;
+    about.addEventListener('click', () => openAbout(info));
+  }
 }

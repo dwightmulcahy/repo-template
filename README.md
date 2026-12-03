@@ -90,7 +90,7 @@ Short description.
 >
 > **5. Replace the stub app**
 > - [ ] `src/`, `server.mjs`, `scripts/build.mjs` — your app; keep `npm run build:web`, `npm run build:offline`, and a `GET /health` → 200
-> - [ ] Keep the version label (`src/about.mjs`, the `build-info` script tag in `index.html`, `GET /api/about`) or delete all three
+> - [ ] Keep the version label (`src/about.mjs`, `src/whats-new.js`, the `build-info` script tag in `index.html`, `GET /api/about`, `scripts/build_changelog.py`) or delete them all
 > - [ ] `Dockerfile`, `.dockerignore` — adjust `COPY` lines to your sources
 > - [ ] `tests/` (pytest) and `tests/smoke/` (Playwright) — real tests
 > - [ ] `package.json` `engines`, `NODE_VERSION` / `PYTHON_VERSION` in `.github/workflows/*.yml`
@@ -120,9 +120,11 @@ writable by the container user before deployment.
 
 Offline edition: download `*-offline.zip` from [Releases](https://github.com/OWNER/REPO/releases) and verify with `sha256sum -c *.sha256`.
 
-## Version label and About dialog
+## Version label, What's new and About dialog
 
-The page header shows the build version (`v1.4.2` for releases, `dev <commit>` for local builds). Clicking it opens an About dialog with version, commit, edition, build time, server start time, links to the release notes and issue tracker, and **Copy details** for bug reports.
+The page header shows the build version (`v1.4.2` for releases, `dev <commit>` for local builds). Clicking it opens the **What's new** dialog (`src/whats-new.js`): release notes from `changelog.json`, which the release workflow builds from Conventional Commit subjects between tags (`scripts/build_changelog.py` → `src/changelog.json`; other builds get an empty placeholder). After an upgrade it also opens once by itself when there are user-facing changes.
+
+The **About** link next to it opens a dialog with version, commit, edition, build time, server start time, links to the release notes and issue tracker, and **Copy details** for bug reports.
 
 `scripts/build.mjs` writes this to `build.json` and embeds it in `index.html` (so it also works without a server):
 

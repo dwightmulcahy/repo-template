@@ -11,6 +11,8 @@ npm-debug.log*
 .npm/
 
 # Build output
+# generated at release time (scripts/build_changelog.py)
+src/changelog.json
 dist/
 out/
 *.zip
